@@ -1,9 +1,9 @@
 class Incoming < Formula
   desc "File organizer and media transcoder"
   homepage "https://github.com/week-end-manufacture/incoming"
-  url "https://github.com/week-end-manufacture/incoming/archive/refs/tags/1.0.9.tar.gz"
-  version "1.0.9"
-  sha256 "39cbde06bfd9b957eca0e72f728a50e52c34341f767c344e4ada84c909668971"
+  url "https://github.com/week-end-manufacture/incoming/archive/refs/tags/1.0.10.tar.gz"
+  version "1.0.10"
+  sha256 "8065d6653afd1e2983b5f01c642741d872d5186f2e9243ed3743fab33adc7503"
   license "MIT"
 
   depends_on "ffmpeg"
