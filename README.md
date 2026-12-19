@@ -34,10 +34,10 @@ The Formula installs these runtime dependencies automatically:
 
 | Dependency | Used for |
 | --- | --- |
-| `ffmpeg` | Media processing support |
+| `ffmpeg` | `ffprobe` checks video durations before `--unlink` deletes a source |
 | `handbrake` | Video conversion through `HandBrakeCLI` |
 | `imagemagick` | Image conversion through `magick` or `convert` |
-| `p7zip` | 7z archive extraction |
+| `sevenzip` | 7z archive extraction (official 7-Zip; replaces `p7zip`) |
 
 ZIP extraction uses macOS's built-in `unzip` command. RAR extraction requires
 an `unrar` executable, which is not installed by this Formula and must be
@@ -172,7 +172,7 @@ Archive extraction is provided by the following commands:
 | --- | --- | --- |
 | `.zip` | `unzip` | Included with macOS |
 | `.rar` | `unrar` | Install separately |
-| `.7z` | `7z` | Installed by the Formula through `p7zip` |
+| `.7z` | `7z` | Installed by the Formula through `sevenzip` |
 
 Archives are extracted next to the source archive rather than directly into
 the output directory. The program creates a directory named after the source,

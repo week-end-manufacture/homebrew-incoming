@@ -9,7 +9,7 @@ class Incoming < Formula
   depends_on "ffmpeg"
   depends_on "handbrake"
   depends_on "imagemagick"
-  depends_on "p7zip"
+  depends_on "sevenzip"
 
   def install
     cd "src" do
@@ -34,7 +34,7 @@ class Incoming < Formula
 
       Archive support:
         ZIP uses macOS's built-in unzip command.
-        7z files require the p7zip formula.
+        7z files use the sevenzip formula (official 7-Zip).
         RAR extraction requires an `unrar` executable installed separately.
     EOS
   end
