@@ -49,8 +49,15 @@ installed separately if RAR files are needed.
 
 ```sh
 brew tap week-end-manufacture/incoming
+brew trust --formula week-end-manufacture/incoming/incoming
 brew install incoming
 ```
+
+Homebrew refuses formulae from third-party taps until they are trusted
+("Refusing to load formula ... from untrusted tap"). `brew trust --formula`
+trusts only this formula; `brew trust week-end-manufacture/incoming` trusts the
+whole tap. Older Homebrew versions have no `brew trust` command and need only
+the other two lines.
 
 To update the Formula and its dependencies later:
 
@@ -80,7 +87,7 @@ using a pre-built bottle:
 brew install --build-from-source week-end-manufacture/incoming/incoming
 ```
 
-The Formula downloads version `1.0.5` of `incoming`, verifies the archive
+The Formula downloads the `incoming` release it pins, verifies the archive
 against its SHA-256 checksum, builds the executable with the compiler selected
 by Homebrew, and installs it as `incoming`.
 

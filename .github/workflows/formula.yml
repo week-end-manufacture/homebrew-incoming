@@ -27,6 +27,9 @@ jobs:
           persist-credentials: false
       - name: Tap this checkout
         run: brew tap --force week-end-manufacture/incoming "$GITHUB_WORKSPACE"
+      - name: Trust the formula
+        # Homebrew refuses formulae from untrusted third-party taps; users run the same command.
+        run: brew trust --formula week-end-manufacture/incoming/incoming
       - name: Audit
         run: brew audit --formula week-end-manufacture/incoming/incoming
       - name: Install from source
