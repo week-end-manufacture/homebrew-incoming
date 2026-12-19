@@ -318,8 +318,11 @@ make
 ```
 
 This repository contains the Formula definition in
-[`Formula/incoming.rb`](./Formula/incoming.rb). The Formula's test invokes
-`incoming --version` after installation.
+[`Formula/incoming.rb`](./Formula/incoming.rb). The Formula's test checks
+`incoming --version`, then copies a small folder with the example settings
+and checks the result. GitHub Actions audits the Formula, installs it from
+source on macOS and runs that test on every push and pull request. Actions are
+pinned to commit SHAs, and Dependabot proposes updates to `develop` monthly.
 
 ## License
 

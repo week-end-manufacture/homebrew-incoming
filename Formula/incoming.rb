@@ -40,6 +40,17 @@ class Incoming < Formula
   end
 
   test do
-    system bin/"incoming", "--version"
+    assert_match "incoming version #{version}", shell_output("#{bin}/incoming --version")
+
+    # A real run with the shipped example settings: plain files are copied
+    # with their folders kept, and nothing needs a converter.
+    (testpath/".config/incoming/preset").mkpath
+    cp share/"incoming/config/settings.json", testpath/".config/incoming/settings.json"
+    cp share/"incoming/config/preset/preset.json", testpath/".config/incoming/preset/preset.json"
+    (testpath/"in/sub").mkpath
+    (testpath/"in/sub/note.txt").write "hello"
+    system bin/"incoming", "-i", testpath/"in", "-o", testpath/"out"
+    assert_equal "hello", (testpath/"out/sub/note.txt").read
+    assert_path_exists testpath/"in/sub/note.txt"
   end
 end
