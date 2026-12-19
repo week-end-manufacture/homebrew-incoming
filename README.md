@@ -215,6 +215,9 @@ Available options:
 | `-s`, `--settings` | Open the configuration directory |
 | `-d`, `--dummy` | Create dummy output files without converting or copying data |
 | `-u`, `--unlink` | Delete successfully processed source files |
+| `-n`, `--dry-run` | Show what each file would become, changing nothing |
+| `-j N`, `--video_jobs N` | Convert up to `N` videos at once (`auto` uses the preset rules) |
+| `-J N`, `--image_jobs N` | Convert up to `N` images at once (`auto`: one per performance core) |
 | `-v`, `--version` | Print the installed version |
 | `-h`, `--help` | Print command help |
 
@@ -223,8 +226,15 @@ over the corresponding configuration values.
 
 ### Preview changes safely
 
-Use dummy mode to inspect the planned output without performing conversions or
-copying file contents:
+See what a run would do, with each file's planned action and output path,
+without changing anything:
+
+```sh
+incoming -i "/Users/you/Incoming" -o "/Users/you/Outgoing" --dry-run
+```
+
+Or use dummy mode to write placeholder files in the planned output layout
+without performing conversions or copying file contents:
 
 ```sh
 incoming -i "/Users/you/Incoming" -o "/Users/you/Outgoing" --dummy
