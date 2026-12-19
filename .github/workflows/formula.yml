@@ -1,0 +1,38 @@
+name: Formula
+
+on:
+  push:
+    branches: [master, develop]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  install-and-test:
+    # Installs the formula from this checkout the way users get it, then runs
+    # its test block (a real copy run with the shipped example settings).
+    runs-on: macos-latest
+    timeout-minutes: 45
+    env:
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      HOMEBREW_NO_ENV_HINTS: 1
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - name: Tap this checkout
+        run: brew tap --force week-end-manufacture/incoming "$GITHUB_WORKSPACE"
+      - name: Trust the formula
+        # Homebrew refuses formulae from untrusted third-party taps; users run the same command.
+        run: brew trust --formula week-end-manufacture/incoming/incoming
+      - name: Audit
+        run: brew audit --formula week-end-manufacture/incoming/incoming
+      - name: Install from source
+        run: brew install --build-from-source week-end-manufacture/incoming/incoming
+      - name: Test
+        run: brew test --verbose week-end-manufacture/incoming/incoming
