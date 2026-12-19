@@ -2,7 +2,6 @@ class Incoming < Formula
   desc "File organizer and media transcoder"
   homepage "https://github.com/week-end-manufacture/incoming"
   url "https://github.com/week-end-manufacture/incoming/archive/refs/tags/1.0.10.tar.gz"
-  version "1.0.10"
   sha256 "8065d6653afd1e2983b5f01c642741d872d5186f2e9243ed3743fab33adc7503"
   license "MIT"
 
