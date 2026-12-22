@@ -10,6 +10,8 @@ class Incoming < Formula
   depends_on "imagemagick"
   depends_on "sevenzip"
 
+  uses_from_macos "unzip"
+
   def install
     cd "src" do
       system "make", "CC=#{ENV.cc}", "CFLAGS=#{ENV.cflags}"
@@ -32,7 +34,7 @@ class Incoming < Formula
         cp -R #{share}/incoming/config/* ~/.config/incoming/
 
       Archive support:
-        ZIP uses macOS's built-in unzip command.
+        ZIP uses the unzip command (built into macOS, a dependency on Linux).
         7z files use the sevenzip formula (official 7-Zip).
         RAR extraction requires an `unrar` executable installed separately.
     EOS
