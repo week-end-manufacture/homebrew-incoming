@@ -43,7 +43,7 @@ The Formula installs these runtime dependencies automatically:
 
 On Linux, `incoming` is also available as deb, rpm, apk and Arch packages; see
 the [list of supported platforms](https://github.com/week-end-manufacture/incoming#supported-platforms).
-Video conversion with the example preset needs `incoming` 1.2.0 or later there.
+There, video conversion with the example preset needs a release after 1.1.0.
 
 ZIP extraction uses the `unzip` command. RAR extraction requires
 an `unrar` executable, which is not installed by this Formula and must be
