@@ -26,7 +26,8 @@ MIME types, so an incorrectly named file may not be processed as expected.
 
 ## Requirements
 
-- macOS or another POSIX-compatible operating system
+- macOS, or Linux on x86_64 or arm64
+  ([Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux))
 - Homebrew
 - A C11-compatible compiler and `make` when building from source
 
@@ -38,8 +39,13 @@ The Formula installs these runtime dependencies automatically:
 | `handbrake` | Video conversion through `HandBrakeCLI` |
 | `imagemagick` | Image conversion through `magick` or `convert` |
 | `sevenzip` | 7z archive extraction (official 7-Zip; replaces `p7zip`) |
+| `unzip` | ZIP extraction (Linux only; macOS has it built in) |
 
-ZIP extraction uses macOS's built-in `unzip` command. RAR extraction requires
+On Linux, `incoming` is also available as deb, rpm, apk and Arch packages; see
+the [list of supported platforms](https://github.com/week-end-manufacture/incoming#supported-platforms).
+There, video conversion with the example preset needs a release after 1.1.0.
+
+ZIP extraction uses the `unzip` command. RAR extraction requires
 an `unrar` executable, which is not installed by this Formula and must be
 installed separately if RAR files are needed.
 
@@ -177,7 +183,7 @@ Archive extraction is provided by the following commands:
 
 | Extension | Command | Availability |
 | --- | --- | --- |
-| `.zip` | `unzip` | Included with macOS |
+| `.zip` | `unzip` | Included with macOS; installed by the Formula on Linux |
 | `.rar` | `unrar` | Install separately |
 | `.7z` | `7z` | Installed by the Formula through `sevenzip` |
 
@@ -338,7 +344,7 @@ This repository contains the Formula definition in
 [`Formula/incoming.rb`](./Formula/incoming.rb). The Formula's test checks
 `incoming --version`, then copies a small folder with the example settings
 and checks the result. GitHub Actions audits the Formula, installs it from
-source on macOS and runs that test on every push and pull request. Actions are
+source on macOS and on Linux (x86_64 and arm64), and runs that test on every push and pull request. Actions are
 pinned to commit SHAs, and Dependabot proposes updates to `develop` monthly.
 
 ## License
