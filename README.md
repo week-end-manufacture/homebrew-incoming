@@ -43,7 +43,6 @@ The Formula installs these runtime dependencies automatically:
 
 On Linux, `incoming` is also available as deb, rpm, apk and Arch packages; see
 the [list of supported platforms](https://github.com/week-end-manufacture/incoming#supported-platforms).
-There, video conversion with the example preset needs a release after 1.1.0.
 
 ZIP extraction uses the `unzip` command. RAR extraction requires
 an `unrar` executable, which is not installed by this Formula and must be
@@ -175,7 +174,9 @@ The default video extensions include:
 ```
 
 Videos are converted to `.mp4` by default using the configured HandBrake
-preset.
+preset. With `-e ffmpeg`, or `video_engine` set to `ffmpeg` in the preset,
+ffmpeg converts them without HandBrake, using the settings in
+`video_process.ffmpeg`.
 
 ### Archives
 
@@ -224,11 +225,26 @@ Available options:
 | `-n`, `--dry-run` | Show what each file would become, changing nothing |
 | `-j N`, `--video_jobs N` | Convert up to `N` videos at once (`auto` uses the preset rules) |
 | `-J N`, `--image_jobs N` | Convert up to `N` images at once (`auto`: one per performance core) |
+| `-e NAME`, `--video_engine NAME` | Convert videos with `handbrake` (default) or `ffmpeg` |
 | `-v`, `--version` | Print the installed version |
 | `-h`, `--help` | Print command help |
 
 Command-line values for the input path, output path, and preset take precedence
 over the corresponding configuration values.
+
+### Change settings from the command line
+
+`incoming config` shows and changes `settings.json` and the presets without
+opening the JSON files. Values that a run could not use are refused, and the
+previous version is kept as a `.bak` file:
+
+```sh
+incoming config list
+incoming config get output_quality
+incoming config set output_quality 90
+incoming config unset output_quality
+incoming config set output_quality 60 -p travel
+```
 
 ### Preview changes safely
 
@@ -281,6 +297,7 @@ Available preset settings include:
 | `output_video_ext` | string | `.mp4` | Video output extension |
 | `remove_all_exif_data` | boolean | `false` | Remove all EXIF data during image conversion |
 | `remove_only_gps_exif_data` | boolean | `false` | GPS EXIF setting exposed by the configuration format |
+| `video_engine` | string | `handbrake` | `handbrake` or `ffmpeg` |
 | `HandBrake_presets_path` | string | unset | Path to the HandBrake preset JSON |
 
 The example files installed by the Formula include a HandBrake preset. If its
