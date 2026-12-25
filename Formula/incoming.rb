@@ -1,14 +1,16 @@
 class Incoming < Formula
   desc "File organizer and media transcoder"
   homepage "https://github.com/week-end-manufacture/incoming"
-  url "https://github.com/week-end-manufacture/incoming/archive/refs/tags/1.1.0.tar.gz"
-  sha256 "be1a09000075485778be9b13a82583f80a3f811cfc447cb530099763508495d0"
+  url "https://github.com/week-end-manufacture/incoming/archive/refs/tags/1.2.0.tar.gz"
+  sha256 "51e7f76d818fcfb08e711ce31427e6a52ede1ee469f4f7501d8cd682bd12453f"
   license "MIT"
 
   depends_on "ffmpeg"
   depends_on "handbrake"
   depends_on "imagemagick"
   depends_on "sevenzip"
+
+  uses_from_macos "unzip"
 
   def install
     cd "src" do
@@ -32,7 +34,7 @@ class Incoming < Formula
         cp -R #{share}/incoming/config/* ~/.config/incoming/
 
       Archive support:
-        ZIP uses macOS's built-in unzip command.
+        ZIP uses the unzip command (built into macOS, a dependency on Linux).
         7z files use the sevenzip formula (official 7-Zip).
         RAR extraction requires an `unrar` executable installed separately.
     EOS

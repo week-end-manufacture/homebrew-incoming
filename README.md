@@ -26,7 +26,8 @@ MIME types, so an incorrectly named file may not be processed as expected.
 
 ## Requirements
 
-- macOS or another POSIX-compatible operating system
+- macOS, or Linux on x86_64 or arm64
+  ([Homebrew on Linux](https://docs.brew.sh/Homebrew-on-Linux))
 - Homebrew
 - A C11-compatible compiler and `make` when building from source
 
@@ -38,8 +39,12 @@ The Formula installs these runtime dependencies automatically:
 | `handbrake` | Video conversion through `HandBrakeCLI` |
 | `imagemagick` | Image conversion through `magick` or `convert` |
 | `sevenzip` | 7z archive extraction (official 7-Zip; replaces `p7zip`) |
+| `unzip` | ZIP extraction (Linux only; macOS has it built in) |
 
-ZIP extraction uses macOS's built-in `unzip` command. RAR extraction requires
+On Linux, `incoming` is also available as deb, rpm, apk and Arch packages; see
+the [list of supported platforms](https://github.com/week-end-manufacture/incoming#supported-platforms).
+
+ZIP extraction uses the `unzip` command. RAR extraction requires
 an `unrar` executable, which is not installed by this Formula and must be
 installed separately if RAR files are needed.
 
@@ -169,7 +174,9 @@ The default video extensions include:
 ```
 
 Videos are converted to `.mp4` by default using the configured HandBrake
-preset.
+preset. With `-e ffmpeg`, or `video_engine` set to `ffmpeg` in the preset,
+ffmpeg converts them without HandBrake, using the settings in
+`video_process.ffmpeg`.
 
 ### Archives
 
@@ -177,7 +184,7 @@ Archive extraction is provided by the following commands:
 
 | Extension | Command | Availability |
 | --- | --- | --- |
-| `.zip` | `unzip` | Included with macOS |
+| `.zip` | `unzip` | Included with macOS; installed by the Formula on Linux |
 | `.rar` | `unrar` | Install separately |
 | `.7z` | `7z` | Installed by the Formula through `sevenzip` |
 
@@ -218,11 +225,26 @@ Available options:
 | `-n`, `--dry-run` | Show what each file would become, changing nothing |
 | `-j N`, `--video_jobs N` | Convert up to `N` videos at once (`auto` uses the preset rules) |
 | `-J N`, `--image_jobs N` | Convert up to `N` images at once (`auto`: one per performance core) |
+| `-e NAME`, `--video_engine NAME` | Convert videos with `handbrake` (default) or `ffmpeg` |
 | `-v`, `--version` | Print the installed version |
 | `-h`, `--help` | Print command help |
 
 Command-line values for the input path, output path, and preset take precedence
 over the corresponding configuration values.
+
+### Change settings from the command line
+
+`incoming config` shows and changes `settings.json` and the presets without
+opening the JSON files. Values that a run could not use are refused, and the
+previous version is kept as a `.bak` file:
+
+```sh
+incoming config list
+incoming config get output_quality
+incoming config set output_quality 90
+incoming config unset output_quality
+incoming config set output_quality 60 -p travel
+```
 
 ### Preview changes safely
 
@@ -275,6 +297,7 @@ Available preset settings include:
 | `output_video_ext` | string | `.mp4` | Video output extension |
 | `remove_all_exif_data` | boolean | `false` | Remove all EXIF data during image conversion |
 | `remove_only_gps_exif_data` | boolean | `false` | GPS EXIF setting exposed by the configuration format |
+| `video_engine` | string | `handbrake` | `handbrake` or `ffmpeg` |
 | `HandBrake_presets_path` | string | unset | Path to the HandBrake preset JSON |
 
 The example files installed by the Formula include a HandBrake preset. If its
@@ -338,7 +361,7 @@ This repository contains the Formula definition in
 [`Formula/incoming.rb`](./Formula/incoming.rb). The Formula's test checks
 `incoming --version`, then copies a small folder with the example settings
 and checks the result. GitHub Actions audits the Formula, installs it from
-source on macOS and runs that test on every push and pull request. Actions are
+source on macOS and on Linux (x86_64 and arm64), and runs that test on every push and pull request. Actions are
 pinned to commit SHAs, and Dependabot proposes updates to `develop` monthly.
 
 ## License
