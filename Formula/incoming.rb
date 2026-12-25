@@ -13,6 +13,11 @@ class Incoming < Formula
   uses_from_macos "unzip"
 
   def install
+    # GCC 13 checks return addresses twice when -march=native does not know the
+    # CPU (such as Neoverse V3), and the program dies with SIGILL. Converters do
+    # the heavy work, so nothing is lost by building for the baseline CPU.
+    ENV["HOMEBREW_OPTFLAGS"] = "-march=armv8-a" if OS.linux? && Hardware::CPU.arm?
+
     cd "src" do
       system "make", "CC=#{ENV.cc}", "CFLAGS=#{ENV.cflags}"
       bin.install "incoming"
