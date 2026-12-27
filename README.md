@@ -13,7 +13,8 @@ can also preview the resulting output structure before making changes.
 - Recursively process directories and their subdirectories
 - Process a single file or an entire directory
 - Convert images with ImageMagick
-- Convert videos with HandBrake
+- Convert videos with HandBrake, or with ffmpeg alone
+- Keep the original when converting would only make it larger
 - Extract ZIP, RAR, and 7z archives
 - Copy files with unsupported extensions while preserving their relative paths
 - Select different image and video presets
@@ -35,7 +36,7 @@ The Formula installs these runtime dependencies automatically:
 
 | Dependency | Used for |
 | --- | --- |
-| `ffmpeg` | `ffprobe` checks video durations before `--unlink` deletes a source |
+| `ffmpeg` | Video conversion with the `ffmpeg` engine and for videos with gaps in their audio; `ffprobe` reads video details and checks durations before `--unlink` deletes a source |
 | `handbrake` | Video conversion through `HandBrakeCLI` |
 | `imagemagick` | Image conversion through `magick` or `convert` |
 | `sevenzip` | 7z archive extraction (official 7-Zip; replaces `p7zip`) |
@@ -46,7 +47,8 @@ the [list of supported platforms](https://github.com/week-end-manufacture/incomi
 
 ZIP extraction uses the `unzip` command. RAR extraction requires
 an `unrar` executable, which is not installed by this Formula and must be
-installed separately if RAR files are needed.
+installed separately if RAR files are needed. Homebrew's 7-Zip is built without
+RAR support.
 
 ## Installation
 
@@ -96,31 +98,32 @@ The Formula downloads the `incoming` release it pins, verifies the archive
 against its SHA-256 checksum, builds the executable with the compiler selected
 by Homebrew, and installs it as `incoming`.
 
-## Initial configuration
+## Configuration
 
-`incoming` reads its settings from:
+No setup is needed before the first run. Without a settings file, `incoming`
+uses the default settings installed by the Formula and says so at the start of
+the run:
+
+```sh
+incoming -i "/Users/you/Incoming" -o "/Users/you/Outgoing"
+```
+
+To change the settings, copy the defaults to your home folder first. Files
+that are already there are not replaced:
+
+```sh
+mkdir -p ~/.config/incoming
+cp -Rn "$(brew --prefix)/share/incoming/config/"* ~/.config/incoming/
+```
+
+`incoming` then reads its settings from:
 
 ```text
 ~/.config/incoming/settings.json
 ```
 
-The Formula installs example configuration files under Homebrew's shared data
-directory. Copy them to the expected configuration directory before the first
-run:
-
-```sh
-mkdir -p ~/.config/incoming
-cp -R "$(brew --prefix incoming)/share/incoming/config/"* ~/.config/incoming/
-```
-
-The Formula's shared data path can also be checked with:
-
-```sh
-ls "$(brew --prefix incoming)/share/incoming/config"
-```
-
-After copying the examples, edit `~/.config/incoming/settings.json` and set
-paths appropriate for your system. A minimal configuration looks like this:
+Change them with [`incoming config`](#change-settings-from-the-command-line) or
+edit the file. A minimal configuration looks like this:
 
 ```json
 {
@@ -130,7 +133,7 @@ paths appropriate for your system. A minimal configuration looks like this:
 }
 ```
 
-The required settings are:
+A `settings.json` that exists must contain:
 
 | Setting | Description |
 | --- | --- |
@@ -148,8 +151,8 @@ To open the configuration directory on macOS:
 incoming --settings
 ```
 
-This command expects the configuration directory to exist, so perform the
-initial setup above first.
+This command expects the configuration directory to exist, so copy the
+settings as shown above first.
 
 ## Supported file types
 
@@ -158,11 +161,19 @@ initial setup above first.
 The default image extensions include:
 
 ```text
-.jpg  .jpeg  .png  .bmp  .tiff  .tif
+.jpg  .jpeg  .png  .bmp  .tiff  .tif  .heic  .heif  .avif  .webp
 ```
 
 Images are converted to `.jpg` by default, keeping their original base name.
-For example, `photo.png` becomes `photo.jpg` in the output directory.
+For example, `photo.png` becomes `photo.jpg` in the output directory. Animated
+WebP, AVIF and HEIC files are copied as they are.
+
+With `--unlink`, converted HEIC, AVIF and WebP sources are deleted like any
+other source. To copy these formats instead of converting them:
+
+```sh
+incoming config set input_ext jpg,jpeg,png,bmp,tiff,tif
+```
 
 ### Videos
 
@@ -293,6 +304,9 @@ Available preset settings include:
 | `image_process_toggle` | boolean | `true` | Enable image conversion |
 | `video_process_toggle` | boolean | `true` | Enable video conversion |
 | `process_hidden_files_toggle` | boolean | `true` | Include hidden files and directories |
+| `keep_original_if_larger` | boolean | `true` | Use the source when its conversion is larger |
+| `input_ext` | string | see [Images](#images) | Images to convert; others are copied |
+| `input_video_ext` | string | see [Videos](#videos) | Videos to convert; others are copied |
 | `output_ext` | string | `.jpg` | Image output extension |
 | `output_video_ext` | string | `.mp4` | Video output extension |
 | `remove_all_exif_data` | boolean | `false` | Remove all EXIF data during image conversion |
@@ -338,7 +352,7 @@ brew test incoming
 If a conversion or extraction fails, check the following:
 
 1. Confirm that the file extension matches the actual file type.
-2. Confirm that `~/.config/incoming/settings.json` exists and contains all
+2. If `~/.config/incoming/settings.json` exists, confirm that it contains all
    required settings.
 3. Confirm that the configured input and output paths are readable and
    writable.
@@ -359,8 +373,8 @@ make
 
 This repository contains the Formula definition in
 [`Formula/incoming.rb`](./Formula/incoming.rb). The Formula's test checks
-`incoming --version`, then copies a small folder with the example settings
-and checks the result. GitHub Actions audits the Formula, installs it from
+`incoming --version`, then processes a small folder with the default settings
+and checks the copied file and the converted image. GitHub Actions audits the Formula, installs it from
 source on macOS and on Linux (x86_64 and arm64), and runs that test on every push and pull request. Actions are
 pinned to commit SHAs, and Dependabot proposes updates to `develop` monthly.
 

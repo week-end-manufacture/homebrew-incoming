@@ -1,8 +1,8 @@
 class Incoming < Formula
   desc "File organizer and media transcoder"
   homepage "https://github.com/week-end-manufacture/incoming"
-  url "https://github.com/week-end-manufacture/incoming/archive/refs/tags/1.2.2.tar.gz"
-  sha256 "fc80de10337bed6089be1d5fbe4e17af9e62e1c957c129f92cbe00c5b12f8acc"
+  url "https://github.com/week-end-manufacture/incoming/archive/refs/tags/1.3.0.tar.gz"
+  sha256 "53969385e1f16d66fa05b152ccc97f872bd6cf7cd62339d62ecca87a8773ebfe"
   license "MIT"
 
   depends_on "ffmpeg"
@@ -13,50 +13,33 @@ class Incoming < Formula
   uses_from_macos "unzip"
 
   def install
-    # GCC 13 checks return addresses twice when -march=native does not know the
-    # CPU (such as Neoverse V3), and the program dies with SIGILL. Converters do
-    # the heavy work, so nothing is lost by building for the baseline CPU.
-    ENV["HOMEBREW_OPTFLAGS"] = "-march=armv8-a" if OS.linux? && Hardware::CPU.arm?
-
-    cd "src" do
-      system "make", "CC=#{ENV.cc}", "CFLAGS=#{ENV.cflags}"
-      bin.install "incoming"
+    # GCC's `-march=native` plus the shim's `-mbranch-protection=standard` emits
+    # an extra pointer authentication check and crashes with SIGILL on Neoverse V3
+    if OS.linux? && Hardware::CPU.arm?
+      ENV["HOMEBREW_OPTFLAGS"] = Hardware::CPU.optimization_flags.fetch(Hardware.oldest_cpu)
     end
 
-    (share/"incoming").install "src/config"
+    system "make", "-C", "src", "install", "PREFIX=#{prefix}", "CC=#{ENV.cc}", "CFLAGS=#{ENV.cflags}"
   end
 
   def caveats
     <<~EOS
-      incoming reads its configuration from:
-        ~/.config/incoming/settings.json
-
-      Example configuration files were installed to:
-        #{share}/incoming/config
-
-      Copy and edit them before the first run:
+      incoming runs with its default settings. To change them, copy them first:
         mkdir -p ~/.config/incoming
-        cp -R #{share}/incoming/config/* ~/.config/incoming/
+        cp -Rn #{opt_pkgshare}/config/* ~/.config/incoming/
 
-      Archive support:
-        ZIP uses the unzip command (built into macOS, a dependency on Linux).
-        7z files use the sevenzip formula (official 7-Zip).
-        RAR extraction requires an `unrar` executable installed separately.
+      RAR extraction requires an `unrar` executable installed separately.
     EOS
   end
 
   test do
-    assert_match "incoming version #{version}", shell_output("#{bin}/incoming --version")
+    assert_match version.to_s, shell_output("#{bin}/incoming --version")
 
-    # A real run with the shipped example settings: plain files are copied
-    # with their folders kept, and nothing needs a converter.
-    (testpath/".config/incoming/preset").mkpath
-    cp share/"incoming/config/settings.json", testpath/".config/incoming/settings.json"
-    cp share/"incoming/config/preset/preset.json", testpath/".config/incoming/preset/preset.json"
-    (testpath/"in/sub").mkpath
     (testpath/"in/sub/note.txt").write "hello"
+    cp test_fixtures("test.png"), testpath/"in/image.png"
+
     system bin/"incoming", "-i", testpath/"in", "-o", testpath/"out"
     assert_equal "hello", (testpath/"out/sub/note.txt").read
-    assert_path_exists testpath/"in/sub/note.txt"
+    assert_equal "\xFF\xD8\xFF".b, (testpath/"out/image.jpg").binread(3)
   end
 end
